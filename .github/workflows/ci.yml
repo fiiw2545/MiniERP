@@ -6,8 +6,12 @@ on:
   pull_request:
 
 jobs:
-  test:
+  mini-erp:
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: mini-erp
 
     services:
       postgres:
@@ -35,6 +39,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: mini-erp/package-lock.json
 
       # postinstall จะรัน `prisma generate` ให้เอง (client ที่ generate ไม่ได้อยู่ใน git)
       - run: npm ci

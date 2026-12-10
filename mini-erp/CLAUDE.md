@@ -20,7 +20,7 @@ npm run lint
 npm run tenant:create / key:create / key:list / key:revoke   # tsx scripts in scripts/
 ```
 
-CI (`.github/workflows/ci.yml`) runs typecheck, lint, test and build on Ubuntu with a Postgres service.
+CI (`../.github/workflows/ci.yml` at the monorepo root, job `mini-erp`) runs typecheck, lint, test and build on Ubuntu with a Postgres service.
 
 ## Architecture
 
