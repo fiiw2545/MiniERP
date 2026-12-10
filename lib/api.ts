@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { SESSION_COOKIE } from "./session";
 import { TENANT_INACTIVE, translateApiMessage } from "./error-messages";
 import { rememberKeyExpiry } from "./key-expiry";
+import { invalidateKey } from "./key-cache";
 import type { Pagination } from "./types";
 
 const BASE = (process.env.MINI_ERP_API_URL ?? "http://localhost:3000").replace(
@@ -32,12 +33,18 @@ type Opts = {
   apiKey?: string;
 };
 
+/** API key ของผู้ใช้ปัจจุบัน (จาก cookie) ถ้าไม่มีให้ไปหน้า login */
+export async function sessionApiKey(): Promise<string> {
+  const key = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!key) redirect("/login");
+  return key;
+}
+
 export async function apiFetch<T>(
   path: string,
   opts: Opts = {},
 ): Promise<{ data: T; pagination?: Pagination }> {
-  const key = opts.apiKey ?? (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!key) redirect("/login");
+  const key = opts.apiKey ?? (await sessionApiKey());
 
   const url = new URL(BASE + path);
   for (const [k, v] of Object.entries(opts.query ?? {})) {
@@ -64,6 +71,10 @@ export async function apiFetch<T>(
     );
   }
 
+  const isWrite = !!opts.method && opts.method !== "GET";
+  // ข้อมูลอาจเปลี่ยนแล้ว แคชรายการ (เช่นยอดคงเหลือใน dropdown) ต้องโหลดใหม่
+  if (isWrite) invalidateKey(key);
+
   const json = await res.json().catch(() => null);
   if (!res.ok) {
     // cookie ลบระหว่าง render ไม่ได้ จึงส่งต่อไปให้ route handler ลบ
@@ -76,7 +87,7 @@ export async function apiFetch<T>(
     );
   }
   // cookie ตั้งได้เฉพาะนอก render: คือตอนบันทึกข้อมูล และตอนตรวจ key ใน login/logout
-  if ((opts.method && opts.method !== "GET") || opts.apiKey) {
+  if (isWrite || opts.apiKey) {
     await rememberKeyExpiry(res.headers.get("X-API-Key-Expires-At"));
   }
   return { data: json?.data as T, pagination: json?.pagination };

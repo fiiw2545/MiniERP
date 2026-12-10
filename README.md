@@ -43,6 +43,7 @@ npm run build && npm start      # หรือ npm run dev
 | `npm run build && npm start` | build และรัน production (พอร์ต 3001) |
 | `npm run typecheck` | `next typegen && tsc --noEmit` |
 | `npm run lint` | ESLint |
+| `npm test` | รันเทสต์ (vitest) ไม่ต้องเปิด mini-erp |
 
 ## ข้อจำกัดที่ควรรู้
 
@@ -50,5 +51,6 @@ npm run build && npm start      # หรือ npm run dev
 - ถ้า key ไม่มีสิทธิ์อ่านสินค้า/ซัพพลายเออร์ ฟอร์มจะให้กรอก ID เองแทน dropdown
 - mini-erp จำกัด request ต่อนาทีต่อ key (ค่าเริ่มต้น 60) แต่ละหน้าใช้หลาย request ถ้าเจอข้อความ "เรียกใช้งานถี่เกินไป" ให้เพิ่ม `RATE_LIMIT_PER_MINUTE` ใน `.env` ของ mini-erp
 - การแจ้งเตือน key ใกล้หมดอายุ (ตามเกณฑ์ของ API คือไม่เกิน 14 วัน) อัปเดตตอนเข้าสู่ระบบและตอนบันทึกข้อมูล ถ้า key เพิ่งเข้าช่วง 14 วันระหว่างที่ใช้แค่ดูข้อมูล จะเห็นคำเตือนหลังเข้าสู่ระบบครั้งถัดไป
+- โหมด production (`npm start`) ตั้ง cookie แบบ `secure` ถ้าเข้าผ่าน http ที่ไม่ใช่ `localhost` (เช่น IP ในวง LAN) จะเข้าสู่ระบบไม่ได้ ต้องเปิดผ่าน HTTPS
 - ใบขายไม่มีข้อมูลลูกค้า เพราะ API ไม่มีเอนทิตีลูกค้า
 - ฟิลด์เงินจาก API เป็น string และแสดงผลเป็นเงินบาท
